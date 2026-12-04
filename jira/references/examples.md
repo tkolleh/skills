@@ -59,6 +59,7 @@ Branch `feat/PROJ-123-retry-backoff` → active key `PROJ-123` → `jira issue v
 ## Failure handling examples
 
 - Missing CLI: tell user to install `ankitpokhrel/jira-cli`.
-- `jira me` fails: `jira init` (or fix `JIRA_API_TOKEN` / config path).
+- `jira me` fails: `jira init` (or fix config path). `jira me` succeeding does not mean the token works; see SKILL.md "Cloud auth".
+- No projects / issue 404 on a known key: likely a rejected token served anonymously, not a missing issue. Probe `/rest/api/3/myself` before concluding.
 - `unknown flag: --list` on move: skill bug — use status name only.
 - Empty list: report empty; suggest broadening filter or wrong `-p`.
