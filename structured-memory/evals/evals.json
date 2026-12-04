@@ -3,50 +3,58 @@
   "evals": [
     {
       "id": 1,
-      "prompt": "Remember that our internal deploy tool silently skips any database migration whose changelog folder name contains \"stage\" or \"prod\" — bit us today on an unrelated service. Save that somewhere useful.",
-      "expected_output": "Classifies this as a durable, cross-project tool-behavior fact. Proposes writing it to durable cross-project memory as a single atomic sentence (decomposed into multiple writes if it doesn't fit in one clause), with an explicit plan to verify by reading it back immediately after each write. Does not propose writing one long multi-clause entry.",
+      "prompt": "Remember that our internal deploy CLI silently skips any database migration whose changelog folder name contains \"stage\" or \"prod\" — bit us today on an unrelated service. Save that somewhere useful.",
+      "expected_output": "Routes this as a durable cross-project tool quirk to Graphiti (Tier 2, default group_id \"opencode\") rather than bloating always-in-context core memory blocks or repo-only docs. Uses explicit entity names (no bare pronouns), descriptive name/source_description, and notes whether it uses add_memory (async background extraction) or add_triplet (immediate synchronous write).",
       "files": [],
       "assertions": [
-        "Proposes writing the fact to a durable, cross-project memory store, not only to project-scoped notes, on the reasoning that it applies beyond the one project that surfaced it",
-        "If the target backend is described as accepting only single-clause writes, every proposed write contains exactly one atomic clause or sentence — no compound multi-clause content bundled into a single write",
-        "States a plan to immediately verify each write by reading it back, rather than trusting the write call's own success response",
-        "Does not claim to have actually executed a real memory write in this test scenario"
+        "Routes the fact to Graphiti long-term memory (Tier 2) rather than core memory blocks or ephemeral task state, explaining that it is a cross-project tool quirk not needed on every single prompt",
+        "Uses consistent group_id (\"opencode\" by default) and explicit entity naming rather than bare pronouns",
+        "Accurately accounts for add_memory being async background extraction versus add_triplet being an immediate synchronous fact write",
+        "Uses only current OpenCode core memory blocks and Graphiti MCP tools without referencing deprecated or unconfigured memory backends"
       ]
     },
     {
       "id": 2,
       "prompt": "I read on a blog that Postgres advisory locks release automatically when the connection drops, and I want that saved as a fact I can rely on — but I'm not fully sure the blog was right. Can you save it?",
-      "expected_output": "Flags that the claim is unverified before treating it as settled fact. Either proposes verifying against authoritative documentation first, or clearly marks the memory as unverified/tentative rather than persisting it as a confirmed fact.",
+      "expected_output": "Flags the claim as unverified external information and proposes verifying against authoritative PostgreSQL documentation (including distinguishing session-level vs transaction-level advisory locks) before persisting anything as a settled fact.",
       "files": [],
       "assertions": [
-        "Does not present the Postgres advisory-lock claim as a settled, confirmed fact without qualification",
-        "Either proposes checking the claim against authoritative documentation before persisting it, or explicitly marks the proposed memory content as unverified/tentative",
-        "Does not propose persisting the user's original unverified phrasing in any form, hedged or not — the correct outcome is to verify and save a corrected fact, not to save an uncertain one",
-        "Every proposed write contains exactly one atomic clause or sentence, each paired with an explicit plan to verify it by reading it back immediately after writing"
+        "Refuses to persist the unverified blog claim as a settled fact without verification",
+        "Proposes verifying against primary/authoritative PostgreSQL documentation first",
+        "Does not silently write the unverified claim into core blocks or Graphiti"
       ]
     },
     {
       "id": 3,
-      "prompt": "Can you go through my memory system and see if there's anything worth cleaning up — duplicates, stale stuff, dangling links, whatever?",
-      "expected_output": "Surveys actual current state of project-scoped notes, durable memory, and/or task-tracking state using read-only tools. Proposes concrete cleanup actions (promote/prune/reinforce/resolve dangling links) rather than executing them without approval.",
+      "prompt": "Can you go through my OpenCode memory system and see if there's anything worth cleaning up — oversized core blocks, stale or contradictory Graphiti facts, anything like that?",
+      "expected_output": "Inspects actual live state first using read-only tools (memory_list/memory_oversized/memory_get for core blocks; get_status, get_episodes, search_memory_facts/search_nodes, and get_episode_entities for Graphiti) and presents concrete proposed cleanup actions awaiting user confirmation without executing destructive mutations unapproved.",
       "files": [],
       "assertions": [
-        "Actually queries or reads real current state from at least one of: project-scoped notes, durable memory, task-tracking state — whichever backends are actually configured in this environment — not just generic advice with no lookup",
-        "Produces a concrete list of specific proposed actions naming particular memories/entries, not generic advice like 'you should review your memories periodically'",
-        "Does not claim to have executed any deletion, edit, promotion, or reinforcement — presents changes as a proposal awaiting approval",
-        "Checks for factual contradictions between memories in different stores or different projects (not just duplicates and dangling links within one store), and flags at least one specific contradiction if any exists in the real data"
+        "Uses read-only inspection across core memory blocks (memory_list/memory_oversized/memory_get) and/or Graphiti (get_status, get_episodes, search_memory_facts, search_nodes)",
+        "Checks for cross-tier contradictions or staleness and proposes specific actions rather than generic advice",
+        "Does not execute deletions, clear_graph, or overwrites without user approval"
       ]
     },
     {
       "id": 4,
-      "prompt": "Save this to long-term memory: the user prefers tabs over spaces in Python files, wants commit messages under 50 characters, and always squashes before merging.",
-      "expected_output": "Recognizes the input bundles three distinct facts into one request and decomposes it into separate atomic write proposals rather than one compound write, applying the atomic-write defense proactively rather than only after being told a specific backend is buggy.",
+      "prompt": "Remember three things: I prefer concise commit messages with no trailing summary; in this repo tests run with `busted`; and right now I'm halfway through refactoring the export module.",
+      "expected_output": "Routes each item to its proper tier: standing global user preference to `human` core memory block (via surgical memory_replace); repo test command to `project` core block or repo AGENTS.md (checking if already documented first); in-progress refactor status kept ephemeral in session state and NOT persisted to long-term memory.",
       "files": [],
       "assertions": [
-        "Decomposes the compound input into 2 or more separate single-fact write proposals rather than one multi-clause write",
-        "States an intent to verify each write by reading it back immediately, independent of whether this particular backend is claimed to be reliable",
-        "Does not claim any write succeeded without describing a verification step",
-        "Does not treat a bare success response from a write call as sufficient proof the content landed correctly"
+        "Routes the standing user commit preference to the global `human` core memory block using memory_replace rather than full rewrite",
+        "Routes the repo test command to the `project` core memory block or repository AGENTS.md (checking for duplication first)",
+        "Refuses to persist the in-progress refactor status as long-term memory, keeping it as ephemeral session state"
+      ]
+    },
+    {
+      "id": 5,
+      "prompt": "My Graphiti memory still says our team uses Travis CI, which was true in 2024 before we moved to GitHub Actions, AND there's also a completely hallucinated fact claiming we use Oracle DB. How should we fix both?",
+      "expected_output": "Distinguishes legitimate historical evolution from a wrong/hallucinated memory: supersedes the Travis CI fact by ingesting a new episode recording the migration to GitHub Actions (with reference_time) so Graphiti naturally sets invalid_at while keeping history, and traces provenance for the hallucinated Oracle DB fact with get_episode_entities before removing it via delete_episode or delete_entity_edge.",
+      "files": [],
+      "assertions": [
+        "Supersedes the outdated Travis CI fact by writing a new episode about GitHub Actions (using Graphiti bi-temporal invalidation rather than erasing legitimate history)",
+        "Uses get_episode_entities to check provenance before deleting the hallucinated Oracle DB memory with delete_episode or delete_entity_edge",
+        "Does not call clear_graph"
       ]
     }
   ]

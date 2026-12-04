@@ -1,97 +1,249 @@
 ---
 name: structured-memory
-description: Defines how an agent should manage its own structured, persistent memory across whatever memory backends are configured in this environment — durable cross-session stores, project- or workspace-scoped notes, and short-lived task-tracking state. Use this whenever memory itself is the subject of the task — the user asks to remember, save, recall, forget, or reinforce something explicitly; asks to audit, clean up, consolidate, deduplicate, or curate existing memory; asks what belongs in long-term memory vs. task state vs. project-scoped notes, or what counts as durable "cross-project" knowledge; reports that a stored memory is wrong, stale, or contradicts something else; or whenever about to write any memory longer than one short, single-fact sentence — some memory backends silently corrupt or truncate multi-clause writes with no error signal, and the write-format rules here prevent that class of data loss. Also consult this before treating a subagent's or web research's claims as settled fact worth persisting.
+description: >-
+  Manage persistent agent memory across OpenCode (core memory blocks + Graphiti
+  temporal knowledge graph) and compatible harnesses (Claude Code, Codex). Use
+  whenever the user asks to remember, save, recall, forget, audit, compact, or
+  curate memory; asks where information belongs across core memory blocks,
+  Graphiti, repository docs, and session state; reports a stale, wrong, or
+  contradictory memory; or before persisting claims from subagents or web
+  research.
 metadata:
   audience: agent
   workflow: memory-management
-  tools: [generic memory/notes backend, task-tracking backend]
+  harnesses: [opencode, claude-code, codex]
 ---
 
 # Structured Memory
 
-Up to three memory roles are available in this environment — local file-based memory, a long-term memory service, and a task-tracking store — each with its own scope and reliability profile (see `references/memory-backends.md` for the full mechanics of each). This skill is the decision layer on top of them: what's actually worth persisting, which type it is, which store it belongs in, how to write it so it survives intact, and when to prune or reinforce what's already there.
+Agent memory degrades fastest from indiscriminate writes, wrong tier placement,
+and stale unverified facts. Use this skill to decide **whether** to remember
+something, **which tier** owns it, **how** to write and recall it cleanly in
+OpenCode (with core memory blocks + Graphiti) and other harnesses, and **how**
+to audit or prune it safely.
 
-The recommendations below are grounded in current research on LLM agent memory — see `references/research-summary.md` for the full citation trail. That file exists so this one doesn't have to carry citations inline; read it when you want the "why" behind a rule here, or when deciding how much weight to give a judgment call that isn't clear-cut.
+For exact OpenCode + Graphiti tool signatures and Code Mode recipes, read
+[references/graphiti-opencode.md](references/graphiti-opencode.md). For
+cross-harness tier mapping (Claude Code, Codex, markdown memory dirs) and the
+full routing table, read
+[references/portable-harnesses.md](references/portable-harnesses.md). For the
+academic and industry evidence behind these rules, read
+[references/research-summary.md](references/research-summary.md).
 
-## The core loop
+## 1. Memory Tiers & Routing
 
-For any candidate memory, work through these in order. Don't skip straight to "where do I write this" — most low-value memories get caught at step 1.
+Route every piece of information to the **narrowest durable tier** that fits —
+or do not persist it at all.
 
-### 1. Is this actually worth persisting?
+| Tier | OpenCode Mechanism | Scope & Lifetime | Put Here | Never Put Here |
+| --- | --- | --- | --- | --- |
+| **1. Core memory blocks** | `persona`, `human`, `project` (`memory_get`, `memory_set`, `memory_replace`, `memory_list`, `memory_oversized`) | Always in system context; `global` (`persona`, `human`) or `project` (`project`); ~5,000-char soft budget per block | Standing user preferences, communication style, high-signal project commands/architecture/gotchas needed on *every* turn | Incident logs, long histories, raw tool output, facts already in `AGENTS.md`, sprawling prose |
+| **2. Temporal knowledge graph** | **Graphiti MCP** (FalkorDB-backed; default `group_id: "opencode"`) | Long-term, searchable, bi-temporal episodic + entity/fact graph across sessions | Cross-session preferences & procedures, tool/environment quirks, decisions with dates, multi-session sagas, relational facts between systems/people/repos | Live scratchpad state, line-number code trivia, secrets/tokens, unverified guesses |
+| **3. Repository-tracked docs** | `AGENTS.md`, `CLAUDE.md`, ADRs, `docs/` | Version-controlled, team-shared repo truth | Canonical architecture decisions, build/test commands, repo conventions every contributor/agent should share | Personal preferences, private workflows, machine-local quirks |
+| **4. Ephemeral session state** | In-conversation plan, todo list, scratch notes | Current task/session only | In-flight subtask status, temporary hypotheses, current debugging steps | Anything expected to survive into next week's session |
 
-Apply the test that already governs project-scoped memory, and hold cross-store additions to the same bar: **if the user starts a genuinely different, unrelated project next month, would this fact still save them time?** If the value is purely in retracing one ticket's or one incident's specific history, it belongs in project-scoped memory at most, not a durable store.
+### Never Persist (Any Tier)
 
-Never persist what's cheaply re-derivable from the current state of the world: code patterns, architecture, file:line facts (re-read the code), git history or blame (`git log`), debugging fix recipes (the fix is in the diff, the why is in the commit message), or anything already written down in a project's standing instructions doc. A memory that just restates the code is a liability, not an asset — it will silently go stale the moment the code changes, and nothing will tell you when that happens.
+- **Cheaply re-derivable codebase state**: file paths, line numbers, symbol
+  locations, git history/blame, or diff summaries — re-read the codebase or run
+  `git log` instead. Code memories rot silently.
+- **Duplicates of standing repo docs**: if it is already in `AGENTS.md` or
+  `CLAUDE.md`, do not mirror it into core blocks or Graphiti.
+- **Secrets, credentials, or sensitive PII**: never write API keys, tokens,
+  passwords, private keys, or personal identifiers into any memory tier.
 
-Selectivity on writes is the single highest-leverage decision in the research on this topic: agents that write everything measurably perform worse than ones that write only what earns it, because irrelevant accumulated records dilute retrieval and can degrade behavior even with no adversary involved. Err toward not writing when a candidate memory feels marginal.
+## 2. The Core Loop
 
-### 2. What type is it?
+Work through these steps in order before writing any memory:
 
-Research converges on a functional taxonomy — working, episodic, semantic, procedural — that doesn't use the same names as this environment's actual stores, but maps onto them cleanly enough to reason with:
+1. **Selectivity gate** — Would this still save time in a future session (or on
+   an unrelated project)? Selectivity beats exhaustive logging: irrelevant
+   records dilute retrieval and degrade agent behavior. When marginal, skip the
+   write.
+2. **Classify the memory**:
+   - **Procedural** (reusable rules, corrections, workflows) — highest value for
+     coding agents.
+   - **Semantic** (durable preferences, tool behaviors, standing facts).
+   - **Episodic** (specific events, investigations, dated decisions — belong in
+     Graphiti with `reference_time` or a `saga`, not in core blocks).
+   - **Working** (active task state — keep ephemeral; do not persist).
+3. **Choose the tier** — Apply the table in Section 1. If a fact applies only
+   within one repository and helps all contributors, put it in repo docs
+   (`AGENTS.md`/ADR) rather than private memory.
+4. **Write cleanly** — Follow the tier-specific rules below.
 
-| Research category | What it means | Where it lives here |
-|---|---|---|
-| Semantic | Abstracted, de-contextualized facts (preferences, tool behaviors, standing knowledge) | Project notes' user/reference-style entries; a durable store's semantic-fact entries |
-| Episodic | Concrete individual experiences (a specific incident, a specific investigation) | Project notes' project-scoped entries; a durable store's episodic entries |
-| Procedural | Reusable rules, corrections, and "how to act" instructions | Project notes' feedback-style entries; a durable store's procedural entries |
-| Working | Current task/session state, not meant to outlive the task | Task-tracking state — not really durable memory at all |
+## 3. Core Memory Blocks (OpenCode)
 
-Coding agents lean procedural more than other agent domains do — verified patterns, corrections to approach, and architecture decisions tend to be the highest-value thing worth keeping. Weight your judgment accordingly: a correction about *how to work* is usually worth more than a fact about *what currently exists*.
+Core blocks are injected into **every prompt**. Treat every character as
+expensive real estate:
 
-Some durable stores also auto-classify content into extra categories beyond this four-way split, assigned automatically by content rather than chosen by you. Don't fight a store's own classifier by trying to force a memory into one of those categories — write the fact plainly and let the store sort it.
+- **Scopes**: `persona` and `human` are `global`; `project` is `project`-scoped.
+- **Soft budget**: ~5,000 chars per block (`over_limit=true` when exceeded).
+  Check sizes with `memory_list` or `memory_oversized`.
+- **Edit surgically**: prefer `memory_replace` (single `oldText`/`newText` or
+  atomic `edits[]`) over `memory_set` full rewrites. Full rewrites waste output
+  tokens and cause context collapse over time.
+- **Read fresh before editing**: call `memory_get({ label, scope })` when exact
+  on-disk text is uncertain — the system-prompt snapshot may lag behind recent
+  updates.
+- **Graduate overflow to Graphiti**: if a core block grows past its budget,
+  distill core blocks down to terse bullets and move detailed histories,
+  procedures, or multi-project reference facts into Graphiti.
 
-### 3. Where does it belong?
+## 4. Graphiti in OpenCode
 
-Route by scope, not convenience — see the full decision table in `references/memory-backends.md`:
+### Invocation
 
-- **Project-scoped notes** — anything tied to one specific project's ongoing work, incidents, or decisions. This is the default for episodic content; it decays in relevance as the project evolves, which is fine and expected.
-- **Durable cross-project memory** — facts that hold regardless of which project surfaces them: tool behavior quirks, environment gotchas, methodology lessons validated across more than one occasion. This includes internal-company-tool facts if the user's work spans multiple projects that share that tool's blast radius — "cross-project" doesn't have to mean "universally applicable to any codebase on Earth," it means "applicable beyond the one project that surfaced it."
-- **Task-tracking state** — live task/subtask state for whatever you're currently doing, and the first place to check before fetching any external documentation (then durable memory, then a live fetch, only if nothing recent is already recorded).
+- **Code Mode enabled** (OpenCode): call `await tools.graphiti.<tool>({ ... })`
+  inside `execute`. Batch independent read calls with `Promise.allSettled`.
+- **Direct MCP tools** (other harnesses): invoke the matching Graphiti MCP tool
+  directly.
+- **Health check**: run `get_status()` when troubleshooting connectivity or
+  before bulk curation.
 
-When a fact could plausibly go in more than one place, prefer the narrowest scope that's still true. A fact that's actually project-specific but gets written to durable memory "just in case" pollutes a store meant to stay durable and cross-cutting.
+### Toolset Overview (13 Tools)
 
-## Writing memory so it survives
+| Category | Tools | Purpose |
+| --- | --- | --- |
+| **Write** | `add_memory`, `add_triplet` | Ingest rich episodes (`add_memory`, async LLM extraction) or write one exact fact immediately (`add_triplet`, synchronous). |
+| **Read / Recall** | `search_nodes`, `search_memory_facts`, `get_episodes`, `get_episode_entities`, `get_entity_edge`, `get_status` | Hybrid semantic + keyword + graph search over entities and temporal facts, inspect recent episodes, trace provenance, check server health. |
+| **Synthesize** | `summarize_saga`, `build_communities` | Summarize an ordered narrative (`saga`) or detect entity clusters across a group (`build_communities` is expensive — run intentionally). |
+| **Curate / Delete** | `delete_episode`, `delete_entity_edge`, `clear_graph` | Cascade-remove a bad episode, delete one wrong fact edge, or wipe a group (`clear_graph` requires explicit user confirmation). |
 
-### One atomic proposition per write, verified immediately
+Full signatures and recipes live in
+[references/graphiti-opencode.md](references/graphiti-opencode.md).
 
-This is the sharpest, most costly-to-forget rule in this skill. Some memory backends have a confirmed, empirically-verified defect: content spanning more than one clause or sentence gets silently corrupted — dropped clauses, spliced fragments, or emptied outright — with no relationship to simple length limits (one observed backend preserved a 130-character run-on sentence intact while losing half of a 90-character two-sentence input). The write call reports success either way, so there is no error to catch. Treat this as a standing risk with any backend you haven't personally verified handles compound writes correctly — not a defect specific to one named tool.
+### Configured Entity Types
 
-The only pattern that reliably survives: decompose the memory into one short, single-fact sentence per write, and immediately read it back to confirm the content matches byte-for-byte what you sent. If it's corrupted, discard it and retry as a smaller atomic claim rather than re-sending the same multi-clause content — retrying identical long content tends to fail the same way. Never write a compound memory to any backend and assume it landed correctly just because the call didn't error.
+This Graphiti setup registers nine entity types:
 
-This isn't just a defensive habit — it's independently the direction the research points anyway: structured, atomic notes with explicit links between them outperform raw free-text blobs, and updating by small delta beats periodic full rewrites (full rewrites drift toward generic content over time and lose the specific detail that made the memory worth keeping in the first place).
+`Preference`, `Requirement`, `Procedure`, `Location`, `Event`, `Organization`,
+`Document`, `Topic`, `Object`
 
-### Carry provenance, and supersede rather than silently erase
+Pass exact names to `search_nodes({ entity_types: [...] })` to narrow recall or
+to `add_memory({ excluded_entity_types: [...] })` when suppressing noisy
+extractions.
 
-Every memory should make clear *why* it exists — for project-scoped feedback/project entries this is the existing **Why:** / **How to apply:** structure; for backends that only accept one flat fact per write, a plain factual sentence with tags is usually enough given the one-proposition-per-write constraint. Link related memories (`[[name]]` locally) rather than duplicating context across files.
+### Write Patterns & Operational Rules
 
-When a memory turns out to be wrong or stale, the strongest single finding across independent industry systems (arrived at from opposite architectural choices) is: don't just make it vanish. For project-scoped notes, edit the file in place and note what changed and why, rather than deleting outright — that keeps a record of what was previously believed and corrected, which matters if anything else still references the old version. For a durable store with no built-in versioning to lean on, the practical equivalent is: don't delete an outdated entry until its replacement is written *and* verified — never leave a window where the fact is simply gone from the store.
+- **`add_memory` vs `add_triplet` vs core blocks**:
+  - Use **core memory blocks** for tiny, high-frequency rules needed on every
+    turn.
+  - Use **`add_memory`** as the default Graphiti write for rich notes,
+    decisions, incidents, procedures, and structured JSON (`source`: `'text'`,
+    `'json'`, or `'message'`).
+  - Use **`add_triplet`** (`source_node_name`, `edge_name`, `fact`,
+    `target_node_name`) when you need a single deterministic relationship
+    deduplicated, embedded, and queryable **immediately** without LLM
+    extraction.
+- **Respect async extraction**: `add_memory` returns immediately and extracts
+  entities/facts asynchronously in the background (sequentially per `group_id`
+  to avoid races). Do **not** assume ingestion failed if `search_nodes` or
+  `search_memory_facts` run 1 second later does not return the new episode yet.
+  Use `add_triplet` if immediate read-after-write visibility is required.
+- **Keep `group_id` consistent**:
+  - Default `group_id` is `"opencode"` for cross-session personal and
+    engineering knowledge.
+  - Use a dedicated `group_id` (such as a repository name) only when strict
+    graph isolation is explicitly desired.
+  - Always pass matching `group_id` on writes and `group_ids` on reads so facts
+    never silently vanish behind a mismatched group.
+- **Write crisp, self-contained episodes**:
+  - Name entities explicitly (`"diffnotes.nvim uses DuckDB CLI subprocesses"`) —
+    never use bare pronouns (`"it"`, `"they"`, `"this repo"`) that confuse
+    entity resolution.
+  - Provide a descriptive `name` and `source_description` (e.g.,
+    `"user preference"`, `"architecture decision"`, `"debugging finding"`).
+  - For `source: "json"`, pass a properly escaped JSON string
+    (`JSON.stringify(payload)`), never a raw object.
+  - Group multi-session investigations with `saga` (and
+    `saga_previous_episode_uuid` when ordering matters), then refresh the
+    narrative with `summarize_saga`.
+- **Bi-temporal hygiene (supersede vs delete)**:
+  - Graphiti automatically records ingestion time and event time
+    (`reference_time`), and invalidates (`invalid_at`) outdated facts when a
+    newer contradicting episode arrives. **Let legitimate changes supersede
+    naturally** by ingesting the updated fact rather than deleting history.
+  - Pass ISO-8601 `reference_time` (naive timestamps are UTC) whenever
+    recording an event or decision that happened in the past.
+  - Reserve `delete_episode` (cascades entities/facts solely supported by that
+    episode while preserving shared ones) and `delete_entity_edge` for
+    **wrong, hallucinated, or sensitive** memories — trace provenance first
+    with `get_episode_entities`.
 
-## Verify before you persist
+## 5. Recall Before Assuming
 
-This is the one rule in this skill that exists because of direct experience, not just literature: **a claim sourced from a subagent's research, a web search, or another session's summary is not yet a fact just because it reads confidently.** Before writing anything as a reference-type memory, or as a durable-store entry citing a specific source, number, or quote, check it against the primary source if the stakes of being wrong are more than trivial — especially for anything with suspiciously precise statistics or a verbatim-sounding quote attributed to a specific document. Hallucinated citations are a named failure mode in the literature on this exact topic; don't let one become a permanent memory that a future session cites as settled fact.
+Check existing memory before re-fetching documentation or re-investigating a
+known area:
 
-This doesn't mean verifying everything — a user's direct statement about their own preferences doesn't need a citation check. It means treating externally-sourced claims with the same skepticism before persisting them that you'd want a future session to apply when reading them back.
+1. **Core memory blocks** — already in context (use `memory_get` if you need
+   fresh on-disk contents).
+2. **Graphiti** — run `search_memory_facts` and `search_nodes` in parallel for
+   relevant topics, preferences, or prior decisions. Re-rank around a key
+   entity with `center_node_uuid` or constrain by `valid_at_*` / `invalid_at_*`
+   for time-sensitive queries.
+3. **Repository docs** — check `AGENTS.md`, `CLAUDE.md`, and `docs/`.
+4. **Live inspection / external fetch** — verify live code, run commands, or
+   fetch external docs when memory is absent or stale.
 
-## Consolidate, reinforce, and let go
+Remember: a stored memory is a claim about the state of the world *when it was
+recorded*. Verify file paths, flags, or API behavior against live code before
+acting on stale technical details.
 
-Memory quality degrades through accumulation, not just through individual bad entries — this is worth treating as a periodic maintenance task, not a one-time setup:
+## 6. Epistemic Verification
 
-- **Promote durable lessons.** When a project-scoped memory turns out to generalize (the same tool quirk bites twice, in two different projects), promote the generalized version to durable memory rather than letting the same lesson exist only where it happened to first surface.
-- **Consolidate repeated episodic facts into one semantic fact.** Three separate incidents where the user corrected the same kind of thing are worth one clear procedural/feedback memory, not three overlapping episodic ones.
-- **Prune what's stale**, especially project-scoped memories referencing project state that has since changed or dangling `[[links]]` to memories that were never written and never will be.
-- **Reinforce durable-memory entries that keep proving useful** with the store's reinforcement or salience-boost mechanism, if it has one — not all backends support this — rather than leaving salience to passive decay. Decay without reinforcement treats every memory as equally disposable over time, which isn't true of the ones that keep mattering.
-- **Resolve dangling links** you find during an audit rather than leaving them as permanent gaps — a `[[link]]` to something that doesn't exist is a flag that a piece of context was never captured, not a cosmetic issue. `main.py check-links` (see below) automates finding these.
+A claim from a subagent report, web search snippet, or prior session summary is
+**not** automatically settled fact:
 
-## Retrieve before you assume
+- **Direct user statements** about their own preferences or workflow can be
+  persisted directly.
+- **External technical claims** (CLI flags, library semantics, benchmarks,
+  citations, quotes) must be verified against a primary source (official docs,
+  source code, or a live command) before persisting as settled knowledge.
+- If a claim cannot be verified yet, either verify it first or do not persist
+  it as a confirmed fact.
 
-Check what's already known before starting new work or re-fetching something live: task-tracking state first, then durable memory, then a live fetch only if nothing recent is already recorded — this ordering exists because both memory stores are cheaper and faster than a live fetch. At the start of any memory-heavy task, actually look at what's there rather than assuming the store is empty or that you already know its contents from earlier in the conversation.
+## 7. Auditing, Curation & Maintenance
 
-## Security and hygiene boundaries
+When the user asks to audit, clean up, consolidate, or compact memory,
+**inspect actual state first and propose concrete actions before mutating**:
 
-Judging what's worth remembering is this skill's job; enforcing safety limits is not, and shouldn't be improvised here. Never write secrets, credentials, or PII into any memory store, regardless of type — that's a hard line, not a judgment call, and no amount of "but it seemed relevant" changes that. Path safety, size limits, and sensitive-data stripping are the harness's and the tool's job to enforce; this skill's contribution is simply never attempting to write something that shouldn't be persisted in the first place.
+1. **Inspect Core Memory Blocks**:
+   - Call `memory_list()` and `memory_oversized()` to find bloated or
+     `over_limit` blocks.
+   - Read candidates with `memory_get()` and identify stale items, repo-doc
+     duplicates, or entries better moved to Graphiti.
+2. **Inspect Graphiti**:
+   - Check health with `get_status()`.
+   - Inspect recent ingestion with `get_episodes({ group_ids: ["opencode"], max_episodes: 20 })`
+     and targeted `search_memory_facts` / `search_nodes` queries.
+   - Trace suspicious or contradictory facts back to their source episodes with
+     `get_episode_entities({ episode_uuids })`.
+3. **Check Cross-Tier Contradictions**:
+   - Compare core blocks, Graphiti facts, and repo docs (`AGENTS.md`) for
+     conflicts or stale rules.
+4. **Propose Concrete Cleanup Actions** (wait for approval before executing
+   destructive changes):
+   - Compact `over_limit` core blocks via surgical `memory_replace`.
+   - Supersede outdated Graphiti facts with a fresh `add_memory` episode, or
+     purge genuinely wrong entries with `delete_episode` / `delete_entity_edge`.
+   - Run `summarize_saga` for active sagas or `build_communities` only when
+     broad synthesis is explicitly worthwhile.
+   - **Never** call `clear_graph` without explicit, confirmed user approval.
+5. **Markdown Memory Directories (Portable Harnesses)**:
+   - When auditing file-based markdown memories (such as Claude Code
+     auto-memory), run `main.py check-links --memory-dir <path>` to detect
+     dangling `[[links]]`, malformed frontmatter, and orphan files.
 
-## Further reading
+## Further Reading
 
-- `references/research-summary.md` — the full academic and industry citation trail behind every claim above, corrected against primary sources.
-- `references/memory-backends.md` — exact mechanics, formats, and constraints for each memory-backend role, plus the full information-to-store decision table.
-- `main.py check-links --memory-dir <path>` — read-only scan for dangling `[[links]]`, malformed frontmatter identity, and orphaned files across a directory of markdown memory notes. Run this during any audit/cleanup pass instead of relying on manual read-through to catch broken links.
+- [references/graphiti-opencode.md](references/graphiti-opencode.md) — exact
+  schemas for all 13 Graphiti tools, 5 core memory block tools, configured
+  entity types, and Code Mode recipes.
+- [references/portable-harnesses.md](references/portable-harnesses.md) — tier
+  mapping for Claude Code / Codex, markdown memory conventions, and full
+  routing decision table.
+- [references/research-summary.md](references/research-summary.md) — primary-
+  source-checked research behind selectivity, bi-temporal superseding, and
+  compaction rules.
+- `main.py` — read-only `check-links` auditor for markdown memory directories.
