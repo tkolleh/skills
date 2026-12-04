@@ -1,8 +1,8 @@
 ---
 name: smart-init
 description: "Generate, audit, or prune a minimal, high-signal root AGENTS.md (and optional scoped package AGENTS.md files) grounded in verified repository evidence. Trigger on: init, AGENTS.md, setup repo, onboard, agent instructions, project documentation for agents, audit AGENTS.md, prune AGENTS.md, bootstrap repo."
+disable-model-invocation: true
 license: MIT
-compatibility: opencode
 metadata:
   audience: developers
 ---

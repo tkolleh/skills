@@ -1,14 +1,15 @@
 ---
 name: newrelic-cli
-description: >
+description: >-
   Query and manage New Relic observability data using the newrelic CLI across all
   your organization's accounts. Trigger on: newrelic, nrql, apm, deployment marker,
   alert policy, observability query, error rate, throughput, latency, SLO/SLI.
+disable-model-invocation: true
 license: MIT
-compatibility: opencode
+compatibility: "Requires newrelic CLI."
 metadata:
   audience: developers
-  tools: [newrelic-cli]
+  tools: "newrelic-cli"
 ---
 
 ## What this skill does

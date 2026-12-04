@@ -1,6 +1,11 @@
 ---
 name: daily-briefing
-description: Daily orientation and chief-of-staff briefing. Pulls from Slack (saved items), Gmail (important/starred), Google Calendar (today's events), Jira CLI (configured projects), and Todoist CLI, validates every action item, synthesizes a prioritized briefing using three consequence-based tiers, then produces a decisive hour-by-hour day shape anchored to the user's energy and focus windows. Appends to the daily Zettelkasten note on confirmation. Use this skill whenever the user types /daily-briefing, says "orient me for the day", "morning briefing", "what's on my plate today", "daily standup prep", "chief of staff", or any variant of wanting a cross-source daily work summary.
+description: >-
+  Chief-of-staff daily orientation across Slack, Gmail, Google Calendar, Jira,
+  Todoist, and Zettelkasten. Validates actions, ranks by consequence tier,
+  builds an energy-aware day shape, and optionally appends to today's daily
+  note. Trigger on /daily-briefing or "orient me for the day".
+disable-model-invocation: true
 ---
 
 # Daily Briefing

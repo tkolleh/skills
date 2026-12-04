@@ -1,11 +1,12 @@
 ---
 name: oli-storage-manager
 description: A unified data management skill using 'oli' to interface with S3, GCS, Azure, and other remote storage with built-in safety guardrails.
+disable-model-invocation: true
 license: MIT
-compatibility: opencode
+compatibility: "Requires oli CLI."
 metadata:
   audience: developers
-  tools: [oli, jq, serena, openmemory]
+  tools: "oli, jq, gortex, graphiti, structured-memory"
 ---
 
 # Oli Storage Manager Skill

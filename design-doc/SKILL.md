@@ -1,19 +1,16 @@
 ---
 name: design-doc
 description: >-
-  Collaboratively drafts a Technical Design Document (TDD) as a Staff-level engineering
-  thought partner, through a paced back-and-forth rather than a single generated document.
-  Trigger on: "write a TDD", "write a tech design doc", "help me draft a design doc",
-  "technical design document", "collaborate on a TDD", "design doc for this feature",
-  "let's design this before we build it", or when a user describes a feature with real
-  architectural, integration, or cross-team risk and hasn't yet written anything down.
-  Note: TDD here means Technical Design Document, not Test-Driven Development — use this
-  skill for up-front design writing, not for red-green-refactor coding workflows.
+  Collaboratively draft a Technical Design Document (TDD) through a paced
+  Staff-level back-and-forth. Use when asked to write a tech design doc,
+  collaborate on a TDD, or design a feature with architectural, integration, or
+  cross-team risk before coding. Note: TDD means Technical Design Document, not
+  Test-Driven Development.
+disable-model-invocation: true
 license: MIT
-compatibility: opencode
 metadata:
   audience: developers
-  tools: [diagram, visualize, qmd, structured-memory]
+  tools: "diagram, visualize, qmd, structured-memory"
 ---
 
 # Skill: Design Doc (Collaborative TDD Authoring)

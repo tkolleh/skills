@@ -1,14 +1,13 @@
 ---
 name: jq
 description: >-
-  Trigger on: jq, jq filter, jq query, process JSON, filter JSON, transform JSON,
-  extract from JSON, parse API response JSON, NDJSON, pretty-print JSON, jq select,
-  group_by JSON, update JSON file with jq. Specialized procedure for complex JSON
-  processing with the jq CLI. Prefer over ad-hoc Python/Node one-offs for extract,
-  filter, format, aggregate, or in-place JSON transforms. Do not use for binary
-  files, CSV/XML conversion, or general scripting unrelated to JSON.
+  Process, query, filter, transform, aggregate, format, and safely update JSON
+  or NDJSON with the `jq` CLI. Use when writing `jq` filters (`select`, `map`,
+  `group_by`), parsing API responses or logs, or transforming JSON files instead
+  of ad-hoc Python/Node scripts. Do not use for binary files, CSV/XML
+  conversion, or non-JSON scripting.
 license: MIT
-compatibility: opencode
+compatibility: "Requires jq CLI (1.6+)."
 metadata:
   audience: developers
   tools: "bash, jq"

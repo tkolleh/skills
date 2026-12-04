@@ -1,12 +1,11 @@
 ---
 name: color-accessibility
 description: >-
-  Trigger on: check contrast, WCAG contrast, accessible colors, readable text color,
-  fix low-contrast, dimmed text color, palette accessibility, pastel color, textcolor
-  for background, make this color readable, UI theme contrast, Neovim highlight contrast.
-  Evaluate, fix, and generate accessible fg/bg pairs with the pastel CLI and
-  color-accessibility/main.py (WCAG AA/AAA). Use whenever the user changes colors for
-  UI, CSS, terminal, or editor themes — do not guess contrast; measure it.
+  Evaluate, fix, and generate WCAG AA/AAA accessible fg/bg color pairs with the
+  `pastel` CLI and `color-accessibility/main.py`. Use when checking contrast,
+  picking readable or dimmed text colors for a background, fixing low-contrast
+  pairs, or auditing palettes for UI, CSS, terminal, or Neovim/editor themes —
+  always measure, never guess.
 license: MIT
 compatibility: "pastel, python3"
 metadata:

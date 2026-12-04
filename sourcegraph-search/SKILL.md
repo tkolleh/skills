@@ -1,8 +1,9 @@
 ---
 name: sourcegraph-search
 description: Search code, commits, and diffs across millions of open source and private repositories using the Sourcegraph CLI (src).
+disable-model-invocation: true
 license: MIT
-compatibility: opencode
+compatibility: "Requires src (Sourcegraph CLI)."
 metadata:
   audience: developers
   tool: src

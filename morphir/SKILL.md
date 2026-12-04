@@ -1,32 +1,20 @@
 ---
 name: morphir
-description: >
-  Translate pure business/decision logic (Scala, Java, or similar) into
-  Morphir IR via hand-authored Elm, then verify the translation with a
-  hand-traced decision table against the source code. Trigger on: "model
-  this in Morphir", "translate this logic to Morphir IR", "morphir-elm",
-  "decision table verification", "verify this Elm model against the
-  source", "morphir-elm make/gen/develop", or when a codebase's pure
-  rule/eligibility/comparison logic needs a formal, language-agnostic
-  representation for review or downstream generation. Covers `morphir.json`
-  project shape, `morphir-elm` CLI subcommands and their traps, and the
-  decision-table technique for verifying an Elm model's behavior matches
-  its source — a fixture-based equivalence check, not exhaustive
-  state-space search. Do not use for parsing/checking a domain spec's own
-  syntax (that's a spec-authoring tool's job, not this skill's), for
-  exhaustive state-space model-checking of a specification (see
-  `alloy-structural-analysis` if that toolchain is available — a different,
-  complementary kind of verification), or for modeling effectful code
-  (I/O, database access, network calls) — Morphir's guarantees are about
-  pure functions, and effectful code needs heavy hand-waving to represent
-  that isn't worth the cost.
+description: >-
+  Translate pure business/decision logic (Scala, Java, etc.) into Morphir IR via
+  hand-authored Elm, then verify equivalence with a hand-traced decision table.
+  Covers morphir.json shape, morphir-elm CLI traps, and fixture-based
+  verification. Trigger on: "model in Morphir", "morphir-elm", or decision-table
+  verification of pure rules. Not for effectful code or exhaustive state-space
+  model-checking (use alloy-structural-analysis).
+disable-model-invocation: true
 license: MIT
-compatibility: "Requires morphir-elm on PATH (bundles its own Elm frontend — a separate `elm` binary is NOT required). Assumes a `morphir-develop` executable is also on PATH — a wrapper around `morphir-elm develop` that guarantees process/port cleanup on exit, Ctrl-C, or the server dying, since `morphir-elm develop` itself is a long-running foreground process with no built-in shutdown mode. Optionally uses ast-grep and serena for locating pure-function candidates in the source codebase, and a spec-authoring/spec-vs-code-drift tool (e.g. Allium's `weed`) for triaging any divergence a decision table surfaces, if such a tool is part of the project's workflow."
+compatibility: "Requires morphir-elm (bundles its own Elm frontend; separate elm binary not needed) and morphir-develop on PATH. Optional: ast-grep, gortex, weed."
 metadata:
   audience: developers
   workflow: formal-modeling
   tags: "morphir, morphir-elm, elm, decision-table, ir, pure-functions, business-logic"
-  tools: "morphir-elm, morphir-develop, ast-grep, serena"
+  tools: "morphir-elm, morphir-develop, ast-grep, gortex"
 ---
 
 # Morphir

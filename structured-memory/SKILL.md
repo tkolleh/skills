@@ -3,15 +3,13 @@ name: structured-memory
 description: >-
   Manage persistent agent memory across OpenCode (core memory blocks + Graphiti
   temporal knowledge graph) and compatible harnesses (Claude Code, Codex). Use
-  whenever the user asks to remember, save, recall, forget, audit, compact, or
-  curate memory; asks where information belongs across core memory blocks,
-  Graphiti, repository docs, and session state; reports a stale, wrong, or
-  contradictory memory; or before persisting claims from subagents or web
-  research.
+  when asked to remember, save, recall, forget, audit, compact, or route memory
+  across tiers, resolve stale/contradictory memories, or verify subagent/web
+  claims before persisting.
 metadata:
   audience: agent
   workflow: memory-management
-  harnesses: [opencode, claude-code, codex]
+  harnesses: "opencode, claude-code, codex"
 ---
 
 # Structured Memory

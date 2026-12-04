@@ -1,16 +1,12 @@
 ---
 name: jira
-description: >
-  Manage Jira issues, sprints, and epics via the jira CLI (ankitpokhrel/jira-cli),
-  across Jira Cloud (basic auth) and Server/Data Center (bearer auth) instances.
-  Trigger on: jira, jira-cli, ticket, issue key (e.g. PROJ-123), epic, sprint,
-  board, transition/move ticket, comment on ticket, assign ticket, JQL, create
-  bug/story, "what's on my board", "my open issues". Use when the user wants to
-  find, read, create, update, transition, comment on, assign, or link Jira issues
-  — or list sprints/epics/boards — via CLI, including setups with more than one
-  Jira instance selected by per-instance config files or wrapper functions. Do
-  not use for Todoist, GitHub Issues, Linear, or generic project planning with
-  no Jira involvement.
+description: >-
+  Manage Jira issues, sprints, epics, and boards via `jira` CLI
+  (ankitpokhrel/jira-cli) across Jira Cloud (basic auth), Server/Data Center
+  (bearer auth), and multi-instance configs. Use when finding, viewing,
+  creating, updating, transitioning, commenting, assigning, linking, or running
+  JQL on Jira tickets (e.g., PROJ-123). Do not use for Todoist, GitHub Issues,
+  Linear, or non-Jira planning.
 license: MIT
 compatibility: "Requires jira CLI (https://github.com/ankitpokhrel/jira-cli) authenticated via `jira init`. A user may have several instances configured, one config file per instance. Optional: jq, pandoc (gfm→jira)."
 metadata:

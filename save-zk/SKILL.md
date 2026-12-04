@@ -1,12 +1,13 @@
 ---
 name: save-zk
-description: >
+description: >-
   Only when the user explicitly invokes `save-zk` or `/save-zk`. Do not use for
   generic save, summarize, commit, worktree teardown, daily-briefing, or notebook
   search. Distills this session into one Session Note (create or Living-Head update)
   and appends a best-effort back-link on today's Daily Note.
+disable-model-invocation: true
 license: MIT
-compatibility: opencode
+compatibility: "Requires zk CLI and a configured Zettelkasten notebook (optional: gh CLI for PR/issue metadata)."
 metadata:
   audience: developers
   tools: "zk, gh"

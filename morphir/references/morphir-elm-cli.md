@@ -42,13 +42,13 @@ For a project covering more than one function/domain, add each domain as its own
 
 `gen -e/--target-version` (Scala target) defaults to `2.11`. If the codebase being generated for is on a newer major/minor (e.g. `2.12`), pass `-e` explicitly — the flag is accepted and does what you'd expect, but the default will silently produce code targeting an older language version than the actual project uses if you don't set it.
 
-`gen -c/--copy-deps` copies the Morphir SDK runtime alongside the generated output, making the output tree self-contained (expect on the order of dozens of extra files). This makes the output easy to accidentally treat as drop-in — don't wire generated output into a real build without deliberate review; it was never meant as a substitute for hand-written code, only as a human-reviewable artifact for the decision-table verification workflow (see `../decision-table-methodology.md`).
+`gen -c/--copy-deps` copies the Morphir SDK runtime alongside the generated output, making the output tree self-contained (expect on the order of dozens of extra files). This makes the output easy to accidentally treat as drop-in — don't wire generated output into a real build without deliberate review; it was never meant as a substitute for hand-written code, only as a human-reviewable artifact for the decision-table verification workflow (see `./decision-table-methodology.md`).
 
 ## `gen`'s output is not a correctness-check diff target
 
 The single most important operational fact about this CLI: generated code from `gen` **always diverges textually from hand-written source**, even when both are behaviorally identical. Every operation in generated Scala routes through `morphir.sdk.*` wrapper functions, everything is curried and explicitly type-ascribed, and package/object naming derives mechanically from the Elm module path. A short, simple Elm function can produce generated Scala that bears no surface resemblance to idiomatic hand-written code targeting the same behavior.
 
-This rules out "diff the generated code against the hand-written original" as a verification strategy — a real behavioral bug and a purely mechanical/stylistic difference look identical under that lens. Use the decision-table method instead (`../decision-table-methodology.md`): compare **behavior on shared concrete inputs**, not source text.
+This rules out "diff the generated code against the hand-written original" as a verification strategy — a real behavioral bug and a purely mechanical/stylistic difference look identical under that lens. Use the decision-table method instead (`./decision-table-methodology.md`): compare **behavior on shared concrete inputs**, not source text.
 
 ## `develop`'s IR filename is fixed
 

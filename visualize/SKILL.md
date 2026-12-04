@@ -1,13 +1,11 @@
 ---
 name: visualize
 description: >-
-  Trigger on: chart, plot, visualize data, bar chart, line chart, scatter plot,
-  pie chart, line graph, Vega-Lite, make a chart from CSV/JSON/table. Generates
-  charts (bar, line, scatter, pie) from CSV, JSON, or pasted tabular data using
-  Vega-Lite, with automatic column-type detection and chart-type recommendation.
-  Use when the user wants a data visualization from a table or file — not for
-  architecture/sequence diagrams (use diagram), network graphs, or design/art
-  images.
+  Generate data charts (bar, line, scatter, pie) from CSV, JSON, or pasted
+  tabular data using Vega-Lite (`vl2svg`), with automatic column-type detection
+  and chart recommendation. Use when plotting or visualizing structured data
+  from a file or table — not for architecture/sequence diagrams (use `diagram`),
+  network graphs, or art images.
 license: MIT
 compatibility: "python3, vl2svg (vega-cli + vega-lite); duckdb for files ≥10MB"
 metadata:

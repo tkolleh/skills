@@ -1,13 +1,17 @@
 ---
 name: diagram
-description: Generates technical diagrams using the D2 language, with automatic color-contrast verification and diagram-type detection.
+description: >-
+  Generate technical C4 architecture, data-flow, state, and sequence diagrams
+  using the D2 declarative language with automatic color-contrast verification
+  and diagram-type detection. Use when visualizing system architectures, service
+  interactions, or topologies.
 license: MIT
-compatibility: opencode
+compatibility: "Requires d2, python3, and pastel CLIs."
 metadata:
   purpose: visualization
   engine: d2
   audience: developers
-  tools: [d2, pastel, bash, python3, main.py]
+  tools: "d2, pastel, bash, python3, main.py"
 ---
 
 ## Diagram Creator

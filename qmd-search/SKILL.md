@@ -1,19 +1,12 @@
 ---
 name: qmd-search
-description: >
-  Answers user questions by searching a local Markdown repository using the `qmd`
-  (Quick Markdown Search) CLI toolkit. Use this skill whenever the user asks a
-  question that should be answered from local notes or documentation — including
-  queries like "what do my notes say about X", "find anything about Y in my
-  knowledge base", "search my docs for Z", or any question where the answer
-  likely lives in a local Markdown collection. Also use this when the user
-  asks to look something up, retrieve a concept, or synthesize information
-  from their Zettelkasten or local doc repo. Trigger even if the user doesn't
-  mention "notes" or "qmd" explicitly — the key signal is that they want to
-  retrieve knowledge from a local corpus rather than from training data.
-compatibility:
-  requires:
-    - qmd CLI (installed via `bunx @tobilu/qmd` or `npm i -g @tobilu/qmd`)
+description: >-
+  Answer questions by searching a local Markdown repository, notes, or
+  Zettelkasten using the `qmd` (Quick Markdown Search) CLI with grounded file
+  citations. Use when the user wants to look up, search, or synthesize
+  information from local notes, docs, or a knowledge base rather than training
+  data, even without mentioning `qmd`.
+compatibility: "Requires qmd CLI (bunx @tobilu/qmd or npm i -g @tobilu/qmd)."
 ---
 
 ## What This Skill Does

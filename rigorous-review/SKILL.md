@@ -1,23 +1,19 @@
 ---
 name: rigorous-review
-description: >
-  Rigorous, evidence-backed code review for high-stakes changes. Trigger on:
-  rigorous review, thorough review, deep review, review this PR properly,
-  review before merge, high-stakes review, "is this actually safe to merge",
-  regulated or compliance code review, batch-review these PRs. Every finding
-  carries quoted evidence, a concrete failure scenario, and must survive an
-  adversarial refutation pass; every review states what was checked and found
-  clean. Use when a wrong call is expensive and a false finding costs
-  credibility. Do not use for a quick pass over a small diff, for generating
-  commit messages, for CI failure triage, or for reviewing your own
-  work-in-progress before it is ready.
+description: >-
+  Rigorous, evidence-backed code review for high-stakes PRs and compliance
+  changes. Use when a wrong call is expensive—e.g. "rigorous review", "deep
+  review", "review before merge", "is this actually safe to merge", or batch PR
+  review. Not for quick passes over small diffs, commit messages, CI triage, or
+  work-in-progress self-review.
+disable-model-invocation: true
 license: MIT
-compatibility: "Requires git; gh with REST and GraphQL access to the forge (Phase 3 prior-findings ledger — GraphQL is required for thread resolved-state, and an enterprise host needs a literal GH_HOST prefix on every call); wt (worktrunk) for review worktrees; ast-grep and a semantic code-intelligence MCP server (serena) for structural search; a memory backend (serena memories, openmemory) for reviewer preferences; allium for specification-backed intent; and the project's own test/lint/typecheck tooling. Optional: hunk plus its bundled hunk-review skill (inline placement in a live diff review)."
+compatibility: "Requires git, gh (REST/GraphQL), wt (worktrunk), ast-grep, gortex (code intelligence), graphiti/structured-memory, allium, and project test/lint tooling. Optional: hunk (hunk-review)."
 metadata:
   audience: developers
   workflow: code-review
   tags: "review, pull-request, quality, evidence, functional-programming"
-  tools: "git, wt, ast-grep, serena, openmemory, allium, gh, hunk"
+  tools: "git, wt, ast-grep, gortex, graphiti, structured-memory, allium, gh, hunk"
 ---
 
 # Rigorous Review

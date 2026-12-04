@@ -1,11 +1,12 @@
 ---
 name: analyzing-architecture
 description: Detects repository context, maps dependencies (enterprise-specific or general), and generates/persists architectural documentation.
+disable-model-invocation: true
 license: MIT
-compatibility: opencode
+compatibility: "Optional CLIs: gh (repo metadata), src (enterprise Sourcegraph discovery)."
 metadata:
   audience: developers
-  tools: [gh, src, diagramming-d2, serena, openmemory]
+  tools: "gh, src, diagram, gortex, graphiti, structured-memory"
 ---
 
 ## What I do
@@ -31,12 +32,12 @@ Use `src search` to map the ecosystem. Adapt the repo patterns to your organizat
 
 ### Phase 3: General Discovery Protocol
 1. **Identify Project Type:** Detect primary language (e.g., `package.json`, `build.sbt`, `go.mod`).
-2. **Scan Local Entry Points:** Use `serena.search_code` to find Main classes, server initializations, or API routes.
+2. **Scan Local Entry Points:** Use Gortex (or native code search) to find Main classes, server initializations, or API routes.
 3. **Map Local Dependencies:** Parse dependency files to identify external services (e.g., AWS SDKs, database drivers, third-party APIs).
 
 ### Phase 4: Documentation & Persistence
 1. **Generate `AGENT.md`:** Create or update the root `AGENT.md`.
-2. **Visualize:** Call the `diagramming-d2` skill to generate a system map.
+2. **Visualize:** Call the `diagram` skill to generate a system map.
 3. **Mandatory Memory Save:** You MUST save the summarized project architecture (business goal, technical stack, and key dependencies) to your long-term memory. This ensures you do not need to re-run the full discovery in future sessions.
 
 ## Constraints

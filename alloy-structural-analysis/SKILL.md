@@ -1,27 +1,20 @@
 ---
 name: alloy-structural-analysis
-description: >
-  Formal model-checking layer over Allium specs using Alloy 6 + Electrod +
-  nuXmv. Trigger on: "rigorous structural analysis", "model-check this spec",
-  "verify this Allium spec formally", "check for structural divergence with
-  Alloy", "run the Alloy loop", "does the code actually satisfy this spec",
-  temporal/CTL/LTL property checking on a spec, or when weed/allium surface a
-  divergence that needs a deeper formal check than pattern-matching can give.
-  Translates Allium spec obligations into Alloy models, invokes electrod.nuxmv
-  for real temporal model-checking (not Alloy's default bounded SAT backend),
-  parses receipt.json/stdout for verdicts, and on a genuine counterexample
-  hands off to ast-grep/serena to locate the corresponding code. Do not use
-  for spec-vs-code divergence without a formal-verification need (use `weed`),
-  for parsing/checking Allium syntax alone (use `allium check`/`model`/`plan`
-  directly), or for structural code search with no spec/model angle (use
-  `ast-grep`/`serena` directly).
+description: >-
+  Formal temporal/CTL/LTL model-checking over Allium specs using Alloy 6 +
+  Electrod + nuXmv. Translates spec obligations to Alloy models, runs
+  electrod.nuxmv, parses receipt.json verdicts, and hands genuine
+  counterexamples to ast-grep/gortex and weed. Trigger on: "model-check this
+  spec", "rigorous structural analysis", or formal Alloy verification. Not for
+  plain Allium syntax checks or non-formal spec-vs-code audits (use weed).
+disable-model-invocation: true
 license: MIT
-compatibility: "Requires alloy (Alloy 6 CLI), electrod, and nuXmv all on PATH or at their known local paths — assumed always available, never gated on an availability check. Also uses allium for spec parsing, ast-grep and serena for code-side location, and the weed skill for spec-vs-code divergence judgment."
+compatibility: "Requires alloy (Alloy 6 CLI), electrod, and nuXmv on PATH (or local paths); also uses allium, ast-grep, gortex, and the weed skill."
 metadata:
   audience: developers
   workflow: formal-verification
   tags: "alloy, electrod, nuxmv, allium, model-checking, formal-methods, structural-analysis"
-  tools: "alloy, electrod, nuXmv, allium, ast-grep, serena, weed"
+  tools: "alloy, electrod, nuXmv, allium, ast-grep, gortex, weed"
 ---
 
 # Alloy Structural Analysis
